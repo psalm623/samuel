@@ -10,10 +10,29 @@ export default function ContactForm() {
   const body = `Hi Samuel,\n\n${f.message}\n\nProject type: ${f.type}\nBudget: ${f.budget || "Not sure yet"}\n\n${f.name}\n${f.email}`;
   const subject = `Project enquiry: ${f.type}${f.name ? ` from ${f.name}` : ""}`;
 
-  function submit(e: React.FormEvent) {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setStatus("sending");
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: f.name, email: f.email, "Project type": f.type, Budget: f.budget || "Not sure yet", message: f.message,
+          _subject: subject, _replyto: f.email, _template: "table", _captcha: "false",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || String(data.success) !== "true") throw new Error(data.message);
+      setStatus("sent");
+      setF({ name: "", email: "", type: "Web app", budget: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
   }
+  const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const wa = `${contact.whatsapp}?text=${encodeURIComponent(`Hi Samuel, I'd like to talk about a ${f.type.toLowerCase()} project. ${f.message}`)}`;
 
   return (
@@ -32,9 +51,11 @@ export default function ContactForm() {
       </div>
       <label>Tell me about the project<textarea required rows={5} value={f.message} onChange={set("message")} placeholder="What are you building, who is it for, and when do you need it?" /></label>
       <div className="actions">
-        <button className="btn primary" type="submit">Send enquiry</button>
+        <button className="btn primary" type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send enquiry"}</button>
         <a className="btn ghost" href={wa} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
       </div>
+      {status === "sent" && <p className="note ok">✓ Thanks! Your enquiry has been sent. I&apos;ll get back to you within 24 hours.</p>}
+      {status === "error" && <p className="note err">Sorry, that didn&apos;t go through. Please <a href={mailto}>email me directly</a> or use WhatsApp.</p>}
     </form>
   );
 }
