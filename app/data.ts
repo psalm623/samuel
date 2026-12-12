@@ -2,7 +2,7 @@ export const site = "https://samuel-oluokun-site.vercel.app";
 
 export const contact = {
   // Paste your Calendly or Cal.com link here to show the "Book a call" buttons.
-  booking: "",
+  booking: "https://calendly.com/psalm623/30min",
   email: "psalm623@gmail.com",
   phone: "+234 703 914 4288",
   tel: "+2347039144288",

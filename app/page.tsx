@@ -113,7 +113,7 @@ export default function Home() {
             {contact.booking && (
               <a href={contact.booking} target="_blank" rel="noreferrer" className="book card">
                 <span className="book-ico">📅</span>
-                <span><b>Prefer to talk?</b><br />Book a free 15-minute call</span>
+                <span><b>Prefer to talk?</b><br />Book a free 30-minute call</span>
                 <span className="more">→</span>
               </a>
             )}
