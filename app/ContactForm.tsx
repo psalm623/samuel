@@ -16,7 +16,7 @@ export default function ContactForm() {
     e.preventDefault();
     setStatus("sending");
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+      const res = await fetch(`https://formsubmit.co/ajax/685f67062bc475c4a25222637f8808ba`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
