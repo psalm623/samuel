@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
+
+// Paste the code from Google Search Console here (HTML tag method) to verify the site.
+const GOOGLE_VERIFICATION = "";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://psalm623.github.io"),
+  metadataBase: new URL("https://samuel-oluokun-site.vercel.app"),
+  alternates: { canonical: "/" },
   title: "Samuel Oluokun — Product Designer & Developer",
   description:
     "I design digital products, and I build them. UI/UX design, web and mobile development for startups, schools and organisations.",
+  ...(GOOGLE_VERIFICATION ? { verification: { google: GOOGLE_VERIFICATION } } : {}),
   openGraph: {
     title: "Samuel Oluokun — Product Designer & Developer",
     description: "Design and development for web and mobile products. Based in Ibadan, working worldwide.",
-    images: ["/samuel.jpg"],
+    type: "website",
   },
 };
 
@@ -28,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

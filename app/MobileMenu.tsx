@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const links = [["About", "#about"], ["Services", "#services"], ["Work", "#work"], ["Process", "#process"], ["Contact", "#contact"]];
+const links = [["About", "/#about"], ["Services", "/#services"], ["Work", "/#work"], ["Blog", "/blog"], ["CV", "/cv"], ["Contact", "/#contact"]];
 
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);

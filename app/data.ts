@@ -1,4 +1,8 @@
+export const site = "https://samuel-oluokun-site.vercel.app";
+
 export const contact = {
+  // Paste your Calendly or Cal.com link here to show the "Book a call" buttons.
+  booking: "",
   email: "psalm623@gmail.com",
   phone: "+234 703 914 4288",
   tel: "+2347039144288",
@@ -16,11 +20,13 @@ export const services = [
   { n: "06", title: "Business Websites", body: "Modern, mobile-friendly websites that explain what you do and turn visitors into enquiries, with hosting and setup handled.", tags: ["Landing pages", "SEO", "Hosting"] },
 ];
 
-export const work = [
+export type Work = { slug?: string; name: string; kind: string; img: string; text: string; stats: string[]; link: string };
+
+export const work: Work[] = [
   { name: "Transcript Management System", kind: "Bowen University · Web", img: "transcript-dashboard.png", text: "Guides students and admin teams through transcript requests end to end.", stats: ["5,957 users", "5,126 requests", "₦83.8M processed"], link: "https://mytranscript.bowen.edu.ng" },
-  { name: "Akadah", kind: "School management SaaS", img: "akadah.jpg", text: "CBT, results, report cards, fees, boarding, payroll and parent portal for Nigerian secondary schools.", stats: ["9 user roles", "248 automated tests"], link: "https://psalm623.github.io/akadah-case-study/" },
-  { name: "safespace2speak", kind: "Mental-health platform", img: "safespace2speak.jpg", text: "Anonymous emotional support for Nigerian teens: mood check-ins, journal, peer rooms and counselling chat.", stats: ["Designed & built end to end"], link: "https://psalm623.github.io/safespace2speak-case-study/" },
-  { name: "Godly Brains", kind: "Mobile app · iOS & Android", img: "godly-brains.jpg", text: "Offline-first reading community app with devotionals, forums, events and live audio rooms.", stats: ["100% offline reading"], link: "https://psalm623.github.io/godly-brains-case-study/" },
-  { name: "HR Onboarding System", kind: "UI/UX · 1,000+ staff", img: "hr-onboarding.png", text: "Sole designer on an eight-person team digitising staff onboarding for a university.", stats: ["1,000+ staff records"], link: "https://psalm623.github.io/hr-case-study/" },
-  { name: "UnityForum", kind: "Community platform", img: "unityforum-home.png", text: "Nigerian online forum with searchable categories, trending topics, Google sign-in and dark mode.", stats: ["Live"], link: "https://unityforum.com.ng" },
+  { slug: "akadah", name: "Akadah", kind: "School management SaaS", img: "akadah.jpg", text: "CBT, results, report cards, fees, boarding, payroll and parent portal for Nigerian secondary schools.", stats: ["9 user roles", "248 automated tests"], link: "https://psalm623.github.io/akadah-case-study/" },
+  { slug: "safespace2speak", name: "safespace2speak", kind: "Mental-health platform", img: "safespace2speak.jpg", text: "Anonymous emotional support for Nigerian teens: mood check-ins, journal, peer rooms and counselling chat.", stats: ["Designed & built end to end"], link: "https://psalm623.github.io/safespace2speak-case-study/" },
+  { slug: "godly-brains", name: "Godly Brains", kind: "Mobile app · iOS & Android", img: "godly-brains.jpg", text: "Offline-first reading community app with devotionals, forums, events and live audio rooms.", stats: ["100% offline reading"], link: "https://psalm623.github.io/godly-brains-case-study/" },
+  { slug: "hr", name: "HR Onboarding System", kind: "UI/UX · 1,000+ staff", img: "hr-onboarding.png", text: "Sole designer on an eight-person team digitising staff onboarding for a university.", stats: ["1,000+ staff records"], link: "https://psalm623.github.io/hr-case-study/" },
+  { slug: "unityforum", name: "UnityForum", kind: "Community platform", img: "unityforum-home.png", text: "Nigerian online forum with searchable categories, trending topics, Google sign-in and dark mode.", stats: ["Live"], link: "https://unityforum.com.ng" },
 ];

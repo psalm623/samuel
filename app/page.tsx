@@ -1,7 +1,6 @@
 import ContactForm from "./ContactForm";
-import ThemeToggle from "./ThemeToggle";
 import Reveal from "./Reveal";
-import MobileMenu from "./MobileMenu";
+import { SiteHeader, SiteFooter } from "./Chrome";
 import { contact, services, work } from "./data";
 
 const IMG = "https://psalm623.github.io/images/";
@@ -10,16 +9,7 @@ export default function Home() {
   return (
     <>
       <Reveal />
-      <div className="bg" aria-hidden><i /><i /><i /></div>
-      <header className="nav">
-        <a href="#top" className="logo">Samuel<span>.</span></a>
-        <nav>
-          <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#process">Process</a>
-          <ThemeToggle />
-          <a href="#contact" className="btn primary sm">Hire me</a>
-          <MobileMenu />
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main id="top">
         <section className="hero wrap">
@@ -30,6 +20,7 @@ export default function Home() {
             <div className="actions">
               <a href="#contact" className="btn primary">Start a project</a>
               <a href="#work" className="btn ghost">See my work</a>
+              {contact.booking && <a href={contact.booking} target="_blank" rel="noreferrer" className="btn ghost">Book a call</a>}
             </div>
             <ul className="stats">
               <li><b>10+</b><span>years in tech &amp; teaching</span></li>
@@ -82,7 +73,7 @@ export default function Home() {
           <h3 className="big">Products used by thousands</h3>
           <div className="work">
             {work.map(w => (
-              <a key={w.name} href={w.link} target="_blank" rel="noreferrer" className="project reveal">
+              <a key={w.name} href={w.slug ? `/work/${w.slug}` : w.link} {...(w.slug ? {} : { target: "_blank", rel: "noreferrer" })} className="project reveal">
                 <div className="thumb"><img src={IMG + w.img} alt={w.name} loading="lazy" /></div>
                 <small>{w.kind}</small>
                 <h4>{w.name} <span>↗</span></h4>
@@ -118,14 +109,20 @@ export default function Home() {
               <li><span>Location</span>Ibadan, Nigeria · Remote worldwide</li>
             </ul>
           </div>
-          <ContactForm />
+          <div className="contact-side">
+            {contact.booking && (
+              <a href={contact.booking} target="_blank" rel="noreferrer" className="book card">
+                <span className="book-ico">📅</span>
+                <span><b>Prefer to talk?</b><br />Book a free 15-minute call</span>
+                <span className="more">→</span>
+              </a>
+            )}
+            <ContactForm />
+          </div>
         </section>
       </main>
 
-      <footer className="wrap foot">
-        <span>© {new Date().getFullYear()} Samuel Oluokun</span>
-        <a href={contact.portfolio}>Full portfolio ↗</a>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
