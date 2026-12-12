@@ -15,7 +15,7 @@ const experience = [
 const education = [
   { when: "Expected 2027", what: "Master of Information Technology", where: "Miva Open University, Nigeria" },
   { when: "2025", what: "ICTP ICTS 2025: software development methods for high-performance, reliable web services for academic portals", where: "Italy" },
-  { when: "2014", what: "B.Tech, Computer Science", where: "Second Class Lower" },
+  { when: "2014", what: "B.Tech, Computer Science", where: "" },
 ];
 const skills = [
   ["Product & UX", "Problem framing, user flows, information architecture, task-oriented design, usability"],
@@ -64,7 +64,7 @@ export default function CV() {
 
         <section><h2>Education &amp; training</h2>
           {education.map(e => (
-            <div key={e.what} className="cv-item"><small>{e.when}</small><h3>{e.what}</h3><p>{e.where}</p></div>
+            <div key={e.what} className="cv-item"><small>{e.when}</small><h3>{e.what}</h3>{e.where && <p>{e.where}</p>}</div>
           ))}
         </section>
       </main>
