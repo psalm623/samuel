@@ -102,3 +102,18 @@ const one = (s: string) => String(s ?? "").replace(/[\r\n]+/g, " ").trim();
 export function toMarkdown(p: { title: string; description: string; date: string; draft: boolean; body: string }) {
   return `---\ntitle: ${one(p.title)}\ndescription: ${one(p.description)}\ndate: ${one(p.date)}\n${p.draft ? "draft: true\n" : ""}---\n\n${p.body.trim()}\n`;
 }
+
+export const IMAGE_DIR = "public/blog/images";
+export const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+
+/** Saves an uploaded image to the repo; returns its public path on the site. */
+export async function uploadImage(baseName: string, ext: string, data: Buffer) {
+  const safe = baseName.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "image";
+  const name = `${new Date().toISOString().slice(0, 10)}-${safe}-${crypto.randomBytes(3).toString("hex")}.${ext}`;
+  const res = await gh(`contents/${IMAGE_DIR}/${name}`, {
+    method: "PUT",
+    body: JSON.stringify({ message: `Upload blog image: ${name}`, content: data.toString("base64"), branch: BRANCH }),
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status}`);
+  return `/blog/images/${name}`;
+}

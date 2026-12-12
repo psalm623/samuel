@@ -10,6 +10,25 @@ const today = () => new Date().toISOString().slice(0, 10);
 const blank = (): Post => ({ slug: "", title: "", description: "", date: today(), draft: false, body: "" });
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 80);
 
+/** Shrinks photos to max 1600px wide (keeps GIFs as-is so animations survive) and returns base64. */
+async function prepareImage(file: File): Promise<{ type: string; data: string }> {
+  const toB64 = (b: Blob) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+  if (file.type === "image/gif") return { type: file.type, data: await toB64(file) };
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / bmp.width);
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  const type = file.type === "image/png" ? "image/png" : "image/jpeg";
+  let blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), type, 0.85));
+  if (type === "image/png" && blob.size > 1.5 * 1024 * 1024) blob = await new Promise<Blob>(r => c.toBlob(b => r(b!), "image/jpeg", 0.85));
+  return { type: blob.type, data: await toB64(blob) };
+}
+
+/** New uploads take ~1 min to deploy, so the preview loads them straight from GitHub meanwhile. */
+const RAW = "https://raw.githubusercontent.com/psalm623/samuel/main/public";
+const previewHtml = (md: string) => (marked.parse(md || "*Nothing to preview yet.*", { async: false }) as string).replace(/src="\/blog\/images\//g, `src="${RAW}/blog/images/`);
+
 async function api(path: string, init?: RequestInit) {
   const res = await fetch(path, { ...init, headers: { "Content-Type": "application/json" } });
   const data = await res.json().catch(() => ({}));
@@ -28,6 +47,9 @@ export default function Admin() {
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const ta = useRef<HTMLTextAreaElement>(null);
+  const fileIn = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(0);
+  const [dragOver, setDragOver] = useState(false);
 
   useEffect(() => {
     api("/api/admin/login").then(d => {
@@ -92,6 +114,30 @@ export default function Admin() {
     const body = post.body.slice(0, s) + before + sel + after + post.body.slice(e);
     set("body", body);
     requestAnimationFrame(() => { el.focus(); el.setSelectionRange(s + before.length, s + before.length + sel.length); });
+  }
+
+  /** Uploads images and inserts them into the post at the cursor. */
+  async function uploadFiles(files: FileList | File[]) {
+    const imgs = Array.from(files).filter(f => /^image\/(jpeg|png|webp|gif)$/.test(f.type));
+    if (!imgs.length) { setErr("Only JPG, PNG, WebP or GIF images can be uploaded."); return; }
+    setErr("");
+    for (const file of imgs) {
+      const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "image";
+      const marker = `![Uploading ${alt}…]()`;
+      const el = ta.current;
+      const pos = el ? el.selectionStart : (post?.body.length ?? 0);
+      setPost(p => p && { ...p, body: p.body.slice(0, pos) + `\n${marker}\n` + p.body.slice(pos) });
+      setUploading(n => n + 1);
+      try {
+        const img = await prepareImage(file);
+        const { url } = await api("/api/admin/upload", { method: "POST", body: JSON.stringify({ name: file.name, ...img }) });
+        setPost(p => p && { ...p, body: p.body.replace(marker, `![${alt}](${url})`) });
+      } catch (e) {
+        setPost(p => p && { ...p, body: p.body.replace(`\n${marker}\n`, "") });
+        setErr(`Couldn't upload ${file.name}: ${(e as Error).message}`);
+      }
+      setUploading(n => n - 1);
+    }
   }
 
   if (state === "loading") return <div className="admin-center"><p>Loading…</p></div>;
@@ -168,18 +214,24 @@ export default function Admin() {
                     <button title="Link" onClick={() => wrap("[", "](https://)", "link text")}>🔗</button>
                     <button title="Bullet list" onClick={() => wrap("\n- ", "", "item")}>•</button>
                     <button title="Quote" onClick={() => wrap("\n> ", "", "quote")}>❝</button>
-                    <button title="Image from a URL" onClick={() => wrap("![", "](https://)", "description")}>🖼</button>
+                    <button title="Upload image" className="up" onClick={() => fileIn.current?.click()}>📷 Upload</button>
+                    <input ref={fileIn} type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange={e => { if (e.target.files) uploadFiles(e.target.files); e.target.value = ""; }} />
                   </span>
                 )}
               </div>
               {tab === "write" ? (
-                <textarea ref={ta} className="ed-body" placeholder={"Write your post here.\n\nUse ## for headings, **bold**, *italic*, - for lists."} value={post.body} onChange={e => set("body", e.target.value)} />
+                <textarea ref={ta} className={`ed-body${dragOver ? " drag" : ""}`}
+                  onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragOver(true); } }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={e => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragOver(false); uploadFiles(e.dataTransfer.files); } }}
+                  onPaste={e => { const f = Array.from(e.clipboardData.files); if (f.length) { e.preventDefault(); uploadFiles(f); } }} placeholder={"Write your post here.\n\nUse ## for headings, **bold**, *italic*, - for lists.\nDrag, paste or upload images straight into the text."} value={post.body} onChange={e => set("body", e.target.value)} />
               ) : (
-                <div className="ed-preview prose"><h1>{post.title}</h1><div dangerouslySetInnerHTML={{ __html: marked.parse(post.body || "*Nothing to preview yet.*", { async: false }) as string }} /></div>
+                <div className="ed-preview prose"><h1>{post.title}</h1><div dangerouslySetInnerHTML={{ __html: previewHtml(post.body) }} /></div>
               )}
 
               <div className="ed-actions">
-                <button className="btn primary" onClick={save} disabled={!!busy}>{busy === "save" ? "Saving…" : post.draft ? "Save draft" : post.sha ? "Update post" : "Publish"}</button>
+                {uploading > 0 && <span className="uploading">Uploading {uploading} image{uploading > 1 ? "s" : ""}…</span>}
+                <button className="btn primary" onClick={save} disabled={!!busy || uploading > 0}>{busy === "save" ? "Saving…" : post.draft ? "Save draft" : post.sha ? "Update post" : "Publish"}</button>
                 {post.sha && !post.draft && <a className="btn ghost" href={`/blog/${post.slug}`} target="_blank" rel="noreferrer">View post ↗</a>}
                 {post.sha && <button className="btn ghost danger" onClick={remove} disabled={!!busy}>Delete</button>}
               </div>
