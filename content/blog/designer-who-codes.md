@@ -2,7 +2,6 @@
 title: What clients gain when the designer also writes the code
 description: Working as both product designer and developer means fewer handoff gaps, faster decisions and designs that survive contact with reality.
 date: 2026-12-05
-draft: true
 ---
 
 On most of my projects I'm both the designer and the developer. On safespace2speak, an anonymous emotional-support platform for Nigerian teens and young adults, I did the UI/UX, built the React app and the Express API, set up the PostgreSQL database and live chat, and deployed it. On Godly Brains, a mobile app for a campus reading ministry, I designed the experience and built it in React Native.

@@ -2,7 +2,6 @@
 title: Design software that prevents mistakes, don't just warn about them
 description: Why I build checks into the workflow itself, and what that looked like on a school management platform and a university onboarding system.
 date: 2026-12-12
-draft: true
 ---
 
 Most software treats mistakes as the user's problem. You type something wrong, a red message appears, and it's up to you to notice it, understand it and fix it. That works when the person using the software is careful, confident and not in a hurry. In my experience, that describes almost nobody at the end of a school term.
