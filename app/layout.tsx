@@ -3,7 +3,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
 // Paste the code from Google Search Console here (HTML tag method) to verify the site.
-const GOOGLE_VERIFICATION = "";
+const GOOGLE_VERIFICATION = "AnRTOZEhzrphbOxzdjVvu6dptOWYqEfbc8d8z5imPB4";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://samuel-oluokun-site.vercel.app"),
