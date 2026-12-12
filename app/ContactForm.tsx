@@ -15,22 +15,26 @@ export default function ContactForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/685f67062bc475c4a25222637f8808ba`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: f.name, email: f.email, "Project type": f.type, Budget: f.budget || "Not sure yet", message: f.message,
-          _subject: subject, _replyto: f.email, _template: "table", _captcha: "false",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || String(data.success) !== "true") throw new Error(data.message);
-      setStatus("sent");
-      setF({ name: "", email: "", type: "Web app", budget: "", message: "" });
-    } catch {
-      setStatus("error");
-    }
+    // FormSubmit can take 30s+ to reply, so confirm to the visitor right away and let
+    // delivery finish in the background (keepalive survives closing the page).
+    const req = fetch(`https://formsubmit.co/ajax/685f67062bc475c4a25222637f8808ba`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: f.name, email: f.email, "Project type": f.type, Budget: f.budget || "Not sure yet", message: f.message,
+        _subject: subject, _replyto: f.email, _template: "table", _captcha: "false",
+      }),
+    });
+    // Only a network failure (offline, blocked) within the first moment is shown as an error.
+    const quickFail = await Promise.race([
+      req.then(() => false, () => true),
+      new Promise<boolean>(r => setTimeout(() => r(false), 1200)),
+    ]);
+    if (quickFail) return setStatus("error");
+    setStatus("sent");
+    setF({ name: "", email: "", type: "Web app", budget: "", message: "" });
+    req.then(r => r.json()).then(d => { if (String(d.success) !== "true") setStatus("error"); }).catch(() => {});
   }
   const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const wa = `${contact.whatsapp}?text=${encodeURIComponent(`Hi Samuel, I'd like to talk about a ${f.type.toLowerCase()} project. ${f.message}`)}`;
