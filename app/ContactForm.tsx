@@ -15,26 +15,25 @@ export default function ContactForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
-    // FormSubmit can take 30s+ to reply, so confirm to the visitor right away and let
-    // delivery finish in the background (keepalive survives closing the page).
-    const req = fetch(`https://formsubmit.co/ajax/685f67062bc475c4a25222637f8808ba`, {
-      method: "POST",
-      keepalive: true,
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        name: f.name, email: f.email, "Project type": f.type, Budget: f.budget || "Not sure yet", message: f.message,
-        _subject: subject, _replyto: f.email, _template: "table", _captcha: "false",
-      }),
-    });
-    // Only a network failure (offline, blocked) within the first moment is shown as an error.
-    const quickFail = await Promise.race([
-      req.then(() => false, () => true),
-      new Promise<boolean>(r => setTimeout(() => r(false), 1200)),
-    ]);
-    if (quickFail) return setStatus("error");
-    setStatus("sent");
-    setF({ name: "", email: "", type: "Web app", budget: "", message: "" });
-    req.then(r => r.json()).then(d => { if (String(d.success) !== "true") setStatus("error"); }).catch(() => {});
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          // Web3Forms access keys are meant to be public; they only allow sending to the owner's inbox.
+          access_key: "7d51e79e-0bbb-4e9d-8961-876b41520761",
+          subject, from_name: "samuel-oluokun-site", replyto: f.email,
+          name: f.name, email: f.email, "Project type": f.type, Budget: f.budget || "Not sure yet", message: f.message,
+          botcheck: "",
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      setStatus("sent");
+      setF({ name: "", email: "", type: "Web app", budget: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
   }
   const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   const wa = `${contact.whatsapp}?text=${encodeURIComponent(`Hi Samuel, I'd like to talk about a ${f.type.toLowerCase()} project. ${f.message}`)}`;
